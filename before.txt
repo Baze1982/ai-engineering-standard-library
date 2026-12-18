@@ -1,0 +1,233 @@
+R0.3 / additional methods only. Subtests counted separately in raw unittest summary.
+test_failed_structure_rejected (test_link_extra.LinkedBoundary.test_failed_structure_rejected) ... FAIL
+test_forward_freezes_confirmation (test_link_extra.LinkedBoundary.test_forward_freezes_confirmation) ... FAIL
+test_generation_is_part_of_transfer_contract (test_link_extra.LinkedBoundary.test_generation_is_part_of_transfer_contract) ... FAIL
+test_malformed_job_is_held (test_link_extra.LinkedBoundary.test_malformed_job_is_held) ... ERROR
+test_payload_change_after_shipping (test_link_extra.LinkedBoundary.test_payload_change_after_shipping) ... FAIL
+test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) ... 
+  test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='reference', limits={'max_length': 100}) ... FAIL
+  test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='reference', limits={'min_length': 65537}) ... FAIL
+  test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='binary', limits={'max_length': 100}) ... FAIL
+  test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='binary', limits={'min_length': 65537}) ... FAIL
+test_missing_base_preflight (test_scope_extra.ScopeRegressions.test_missing_base_preflight) ... FAIL
+test_stream_base_expiry (test_scope_extra.ScopeRegressions.test_stream_base_expiry) ... FAIL
+test_stream_base_revocation (test_scope_extra.ScopeRegressions.test_stream_base_revocation) ... FAIL
+test_legacy_encoder_rejects_out_of_range (test_type_extra.CommonTypeBoundary.test_legacy_encoder_rejects_out_of_range) ... 
+  test_legacy_encoder_rejects_out_of_range (test_type_extra.CommonTypeBoundary.test_legacy_encoder_rejects_out_of_range) (value=9223372036854775808) ... FAIL
+  test_legacy_encoder_rejects_out_of_range (test_type_extra.CommonTypeBoundary.test_legacy_encoder_rejects_out_of_range) (value=-9223372036854775809) ... FAIL
+test_legacy_json_sequences_exact (test_type_extra.CommonTypeBoundary.test_legacy_json_sequences_exact) ... ERROR
+test_mixed_defaults_and_nulls (test_type_extra.CommonTypeBoundary.test_mixed_defaults_and_nulls) ... ok
+test_pages_and_inline_at_integer_boundaries (test_type_extra.CommonTypeBoundary.test_pages_and_inline_at_integer_boundaries) ... ok
+test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) ... 
+  test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) (value='9223372036854775808') ... FAIL
+  test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) (value='-9223372036854775809') ... FAIL
+  test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) (value="'\\ud800'") ... FAIL
+test_staged_bytes_before_final (test_commit_extra.CommitChecks.test_staged_bytes_before_final) ... FAIL
+
+======================================================================
+ERROR: test_malformed_job_is_held (test_link_extra.LinkedBoundary.test_malformed_job_is_held)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_link_extra.py", line 69, in test_malformed_job_is_held
+    bridge.fulfill(queue,dst,mid,token,q,confirm,accept={},limits={})
+  File "bridge.py", line 64, in fulfill
+    return _fulfill(queue,dst,mid,token,q,current,accept=accept,limits=limits)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "bridge.py", line 33, in _fulfill
+    m['rid']==q['request_id'] and m['body']==artifact.fingerprint(q),'binding','CONFLICT')
+              ~^^^^^^^^^^^^^^
+KeyError: 'request_id'
+
+======================================================================
+ERROR: test_legacy_json_sequences_exact (test_type_extra.CommonTypeBoundary.test_legacy_json_sequences_exact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_type_extra.py", line 32, in test_legacy_json_sequences_exact
+    self.assertEqual(typed_io.decode(raw,schema),{'n':values})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "typed_io.py", line 277, in decode
+    return _convert(loads(raw), schema, 'read')
+                    ^^^^^^^^^^
+  File "typed_io.py", line 55, in loads
+    data = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "__init__.py", line 359, in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+  File "decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "typed_io.py", line 22, in _integer
+    check(len(s) <= 17 and abs(int(s)) <= SAFE, 'unsafe JSON integer')
+  File "slcore.py", line 19, in check
+    raise ContractError(code, field)
+slcore.ContractError: unsafe JSON integer
+
+======================================================================
+FAIL: test_failed_structure_rejected (test_link_extra.LinkedBoundary.test_failed_structure_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_link_extra.py", line 54, in test_failed_structure_rejected
+    with self.assertRaises(ContractError) as err:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_forward_freezes_confirmation (test_link_extra.LinkedBoundary.test_forward_freezes_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_link_extra.py", line 47, in test_forward_freezes_confirmation
+    with self.assertRaises(ContractError) as err:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_generation_is_part_of_transfer_contract (test_link_extra.LinkedBoundary.test_generation_is_part_of_transfer_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_link_extra.py", line 37, in test_generation_is_part_of_transfer_contract
+    with self.assertRaises(ContractError) as err:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_payload_change_after_shipping (test_link_extra.LinkedBoundary.test_payload_change_after_shipping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_link_extra.py", line 61, in test_payload_change_after_shipping
+    with self.assertRaises(ContractError) as err:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='reference', limits={'max_length': 100})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 63, in test_file_size_preflight
+    with self.assertRaises(ContractError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='reference', limits={'min_length': 65537})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 63, in test_file_size_preflight
+    with self.assertRaises(ContractError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='binary', limits={'max_length': 100})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 65, in test_file_size_preflight
+    self.assertEqual(c.stats.get('tx_source_read',0), 0)
+AssertionError: 65536 != 0
+
+======================================================================
+FAIL: test_file_size_preflight (test_scope_extra.ScopeRegressions.test_file_size_preflight) (route='binary', limits={'min_length': 65537})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 65, in test_file_size_preflight
+    self.assertEqual(c.stats.get('tx_source_read',0), 0)
+AssertionError: 65536 != 0
+
+======================================================================
+FAIL: test_missing_base_preflight (test_scope_extra.ScopeRegressions.test_missing_base_preflight)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 49, in test_missing_base_preflight
+    rx.receive(packet)
+  File "routing.py", line 431, in receive
+    raw=assemble(self._checked(raw),packet['wire_rev'],max_result_bytes=cap)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "bus.py", line 59, in assemble
+    for i,f in enumerate(parts):
+               ^^^^^^^^^^^^^^^^
+  File "routing.py", line 276, in _checked
+    for part in parts:
+                ^^^^^
+  File "test_scope_extra.py", line 45, in must_not_read
+    self.fail('read DELTA payload before checking receiver base')
+AssertionError: read DELTA payload before checking receiver base
+
+======================================================================
+FAIL: test_stream_base_expiry (test_scope_extra.ScopeRegressions.test_stream_base_expiry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 36, in test_stream_base_expiry
+    with self.assertRaises(ContractError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_stream_base_revocation (test_scope_extra.ScopeRegressions.test_stream_base_revocation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_scope_extra.py", line 27, in test_stream_base_revocation
+    with self.assertRaises(ContractError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_legacy_encoder_rejects_out_of_range (test_type_extra.CommonTypeBoundary.test_legacy_encoder_rejects_out_of_range) (value=9223372036854775808)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_type_extra.py", line 24, in test_legacy_encoder_rejects_out_of_range
+    with self.subTest(value=v), self.assertRaises(slcore.ContractError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_legacy_encoder_rejects_out_of_range (test_type_extra.CommonTypeBoundary.test_legacy_encoder_rejects_out_of_range) (value=-9223372036854775809)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_type_extra.py", line 24, in test_legacy_encoder_rejects_out_of_range
+    with self.subTest(value=v), self.assertRaises(slcore.ContractError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) (value='9223372036854775808')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_type_extra.py", line 17, in test_rule_values_fit_the_common_types
+    with self.subTest(value=repr(v)), self.assertRaises(slcore.ContractError):
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) (value='-9223372036854775809')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_type_extra.py", line 17, in test_rule_values_fit_the_common_types
+    with self.subTest(value=repr(v)), self.assertRaises(slcore.ContractError):
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_rule_values_fit_the_common_types (test_type_extra.CommonTypeBoundary.test_rule_values_fit_the_common_types) (value="'\\ud800'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_type_extra.py", line 17, in test_rule_values_fit_the_common_types
+    with self.subTest(value=repr(v)), self.assertRaises(slcore.ContractError):
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_staged_bytes_before_final (test_commit_extra.CommitChecks.test_staged_bytes_before_final)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test_commit_extra.py", line 24, in test_staged_bytes_before_final
+    with self.assertRaises(ContractError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.437s
+
+FAILED (failures=17, errors=2)
