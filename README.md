@@ -104,6 +104,8 @@ The streaming case trades time for memory (8.19 ms versus 9.89 ms in the same co
 
 ### Application case studies
 
+**PBX operational status (19 December 2026):** Automated communication with ChatGPT through the browser extension is paused pending review of compliance with applicable Terms of Use. This status applies to the separate PBX integration, not to the local Standard Library package; historical case-study measurements remain unchanged. [Full status note](https://github.com/Baze1982/ai-organization-architecture/tree/main/docs/communication-platform).
+
 Two additional product-level experiments incorporated R0.3.1; those products and their private inputs are not distributed here.
 
 | Product-level comparison | Observed result |
