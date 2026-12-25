@@ -1,57 +1,48 @@
-# AI Engineering Standard Library
+# AI Engineering Standard Library (StdLib)
 
-[日本語の原版README](README_JA.md) · [Release notes](RELEASE_NOTES.md) · [MIT License](LICENSE)
+**A deterministic, local-first Python foundation for AI engineering workflows.**
 
-**A deterministic, local-first Python foundation for AI engineering workflows — reduce the data sent to AI, not the information needed to perform the task.**
+Version **R0.3.1** · Experimental release · Logical Bus protocol **0.3.0**
 
-Version **R0.3.1** | Experimental release | Logical Bus protocol **0.3.0**
+[日本語の原版README](README_JA.md) · [Release notes](RELEASE_NOTES.md) · [Original release and detailed English README (v0.3.1)](https://github.com/Baze1982/ai-engineering-standard-library/tree/v0.3.1) · [MIT License](LICENSE)
 
-This project separates deterministic work from AI reasoning. It provides reusable primitives for structured data processing, typed interchange, controlled communication, artifact generation and verification, caching, and efficient transfer. It was developed for a personal AI engineering environment inspired by semiconductor/EDA design flows.
+StdLib separates deterministic software processing from AI reasoning: select, aggregate, validate and reuse the information needed for a task before sending it to AI. It applies semiconductor/EDA engineering practices to reusable AI engineering infrastructure.
 
-It is not an LLM, a hosted service, a network PBX, an agent orchestrator, or a production security sandbox. No API key is needed for the included local examples or tests.
+It is not an LLM, a hosted service, a network PBX, an agent orchestrator or a production security sandbox. The included local examples and tests do not require an API key.
 
-## What is included?
+## What it provides
 
-| Area | Entry points / modules |
+| Capability | Modules / interfaces |
 | --- | --- |
-| Core validation, identifiers, search, extraction and aggregation | `slcore.py`, `adapter.py` |
-| Typed interchange and schema validation | `typed_io.py`, `bus.py` |
-| Negotiated local transfer, reference, binary and delta routes | `bus.Channel`, `routing.py`, `reuse.py` |
-| Bounded file streaming, verified completion and cancellation | `bus.FileStream`, `streaming.py` |
-| Local SQLite-backed communication queue | `communication.py` |
-| Document/chart creation and structural verification | `artifact.py` |
-| Integration of the queue, adapter, artifacts and Bus | `bridge.py` |
-
-### Design principles
-
-- Keep deterministic work in software; reserve AI calls for work requiring judgment.
-- Select, aggregate, or reuse only the information required by the receiver.
-- Support direct transfer, typed JSON, binary transfer, scoped references, deltas, caching and streaming according to the accepted contract.
-- Make version, schema, scope, authorization and failure conditions explicit.
-- Choose the simplest permitted route rather than imposing a distributed system.
-- Separate transport and validation from product-specific approval and security policy.
+| Structured data validation, identifiers, search, extraction and aggregation | `slcore.py`, `adapter.py` |
+| Typed I/O and schemas | `typed_io.py`, `bus.py` |
+| Negotiated direct, JSON, binary, reference and delta transfer | `bus.Channel`, `routing.py`, `reuse.py` |
+| Bounded file streaming, cancellation and verification | `bus.FileStream`, `streaming.py` |
+| Local SQLite communication queue | `communication.py` |
+| Document/chart generation and verification | `artifact.py` |
+| Integration | `bridge.py` |
 
 ## Quick start
 
-Download or clone the repository, then open the source directory. This experimental release deliberately retains the original flat Python module layout; it is not an installable PyPI package.
-
-The core and local Bus example use Python 3.12 standard-library modules only. For artifact generation and all bundled tests, install the pinned direct dependencies in a virtual environment. Noto Sans CJK JP is used for Japanese chart/document tests; install that font separately if needed. Node.js is optional for the cross-language benchmark.
+Clone or download the repository and work in its root directory. This experimental version uses a flat Python module layout, not a PyPI package.
 
 ```sh
+git clone https://github.com/Baze1982/ai-engineering-standard-library.git
+cd ai-engineering-standard-library
 python -m venv .venv
 # Linux / macOS:
 source .venv/bin/activate
 # Windows PowerShell (instead of the preceding line):
-# .venv\Scripts\Activate.ps1
+# .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -B -m unittest -v
 ```
 
-The original R0.3.1 baseline was validated on Linux with Python 3.12.16. Other platforms and Python versions are not claimed to be supported for every feature.
+The original validation used Linux and Python 3.12.16. Core and local Bus examples require only Python 3.12 standard-library modules. Install Noto Sans CJK JP for the Japanese chart/document tests; Node.js is optional for the cross-language benchmark. Other platforms and versions are not qualified for every feature.
 
-### Example: local delta transfer and cache reuse
+### Example: authorized local delta transfer and cache reuse
 
-Run the following with Python in the source directory. The payload and authorization predicate are synthetic. In a real integration, supply an authorization callback backed by current product policy; the example callback is not an authentication service.
+Run in the repository root. The authorization predicate and data are synthetic. Real applications must provide a callback backed by current product policy.
 
 ```python
 from bus import Channel, Cache
@@ -73,74 +64,76 @@ assert result == new and tx.stats['route']=='patch'
 assert rx.fetch(lambda: None) == new and rx.stats['hits']==1
 ```
 
-The first fetch reconstructs the new bytes using an authorized delta. The second fetch reuses a valid cached result. The sender and receiver use the same target, version, scope, contract and authorization context.
+The first fetch reconstructs the new bytes using an authorized delta. The second reuses the matching cached result. Sender and receiver share the same target, version, scope, contract and authorization context.
 
-### Operational boundaries
+## Selected verification results
 
-- This is a synchronous local exchange; network transport and external service authentication must be provided by the integrating application.
-- DIRECT relies on trusted ownership transfer. Do not use it across untrusted boundaries; disable the route if ownership cannot be guaranteed.
-- REF refers to granted descriptors in the same process, not arbitrary URLs or remote files.
-- Authorization is checked at the relevant boundaries, but its correctness depends on the supplied callback and access scope.
-- Streaming cancellation is cooperative; it does not forcibly interrupt an OS operation. FileStream resume applies only within the same live session. The caller owns exclusive management of the destination.
-- Payload/result limits are contract limits, not process-wide memory or sandbox limits.
-- Legacy low-level transfer functions assume trusted input; use Channel for negotiated transfers.
-- Use matching sender and receiver versions. In particular, R0.3.1 tightens artifact generation and expected-hash checks; do not mix older artifact packets with the new receiver contract.
-- The software is experimental. Validate the security and reliability requirements of the intended application before use.
+**133/133** local test methods passed in the original R0.3.1 evaluation and were reproduced in the public-package preparation check.
 
-## Evidence and benchmarks
+| Synthetic local comparison | Baseline → evaluated result |
+| --- | --- |
+| 80 input rows → 10 selected rows, same evidence ID and sum | 2,698 → 370 B (86.3% fewer payload bytes) |
+| 256 KiB JSON → binary transfer | 5,643.195 → 66.969 µs median |
+| 4 MiB full → chunked file save, both re-reading saved bytes | 4,201,496 → 67,678 B additional Python allocation peak (98.4% lower) |
+| 256 KiB payload with one byte changed, full → delta | 262,144 → 301 B payload |
 
-The release retains the original test code, logs, synthetic benchmark scripts and measured outputs. The original R0.3.1 local development evaluation reported **133/133 passing test methods**.
-
-Selected measurements from the bundled Linux evaluation, using synthetic local data:
-
-| Comparison | Baseline | Evaluated path | Observed result |
-| --- | ---: | ---: | --- |
-| 80 input rows versus 10 selected rows, same evidence ID and sum | 2,698 B | 370 B | 86.3% fewer payload bytes |
-| 256 KiB transfer, JSON versus binary | 5,643.195 µs | 66.969 µs | local median latency |
-| 4 MiB file save, full versus chunked, both re-reading saved bytes | 4,201,496 B | 67,678 B | 98.4% lower additional Python allocation peak |
-| 256 KiB payload with a one-byte change | 262,144 B full | 301 B delta | payload size in this scenario |
-
-The streaming case trades time for memory (8.19 ms versus 9.89 ms in the same comparison). Reference transfer also requires a receiver-side read. These are not network, host-wide memory, model-token or production service measurements. See `REPORT.md`, `PATHS.md`, `paths.json` and `reuse.json` for the exact methods, conditions and trade-offs.
+The streaming comparison trades time for memory (8.19 → 9.89 ms); reference transfer requires a receiver-side read. The results are not network latency, host-wide memory, actual LLM token or production measurements.
 
 ### Application case studies
 
-**PBX operational status (19 December 2026):** Automated communication with ChatGPT through the browser extension is paused pending review of compliance with applicable Terms of Use. This status applies to the separate PBX integration, not to the local Standard Library package; historical case-study measurements remain unchanged. [Full status note](https://github.com/Baze1982/ai-organization-architecture/tree/main/docs/communication-platform).
-
-Two additional product-level experiments incorporated R0.3.1; those products and their private inputs are not distributed here.
-
 | Product-level comparison | Observed result |
 | --- | --- |
-| PBX R0.10.1 → R0.11.0, five-line Windows test, 20 samples per state and version | polling response bytes 83.37–85.03% lower; median polling latency 74.27–74.41% lower; isolated live test processed 17 external/internal messages |
-| CRDU 0.4 RC2 → 0.5 RC2, 80-name related-record search | 61 → 214 related records (3.51×) at 32,709 → 32,732 B of returned data; 586 of 800 candidate records were omitted by capacity limits |
-| CRDU 0.5 RC1 → 0.5 RC2, same local fixed database and inputs | 80-name search median 545.6 → 329.0 ms; returned data identical in nine matched comparisons |
+| CRDU 0.4 RC2 → 0.5 RC2, 80-name related-record search | 61 → 214 records (3.51×) under the 32 KiB output limit; 586 of 800 candidates omitted |
+| CRDU 0.5 RC1 → 0.5 RC2, same fixed database and inputs | 545.6 → 329.0 ms median; output identical in nine matched comparisons |
+| PBX R0.10.1 → R0.11.0, five-line Windows test, 20 samples per state and version | Polling response bytes 83.37–85.03% lower; median polling latency 74.27–74.41% lower; isolated live test processed 17 external/internal messages |
 
-These are product-level results, not effects attributed solely to this library. They do not establish production-wide latency, model-token savings, or universal workload performance. The CRDU database and PBX test assets are not part of this release.
+These product-level comparisons include product-specific changes; they do not isolate the contribution of StdLib. The private CRDU database and PBX integration assets are not distributed here. Overall AI response quality, actual token savings and end-to-end operational efficiency remain unverified.
 
-### Reproduce the local evaluation
+**PBX status (19 December 2026):** Automated ChatGPT communication through the browser extension is paused pending review of applicable Terms of Use. This status applies to that separate integration, not the local Standard Library. [Full status note](https://github.com/Baze1982/ai-organization-architecture/tree/main/docs/communication-platform).
+
+## Verification and technical documentation
 
 ```sh
-sha256sum -c SHA256SUMS       # on systems with GNU-compatible sha256sum
+sha256sum -c SHA256SUMS       # GNU-compatible sha256sum
 python -B -m unittest -v
 python -B bench_paths.py > rerun-paths.json
 python -B bench_reuse.py > rerun-reuse.json
 ```
 
-The historical test log is `tests.txt`; historical measurements are `paths.json` and `reuse.json`. Benchmark results depend on hardware and environment. `BASELINES.txt` records the historical predecessor/design hashes for traceability; the original internal predecessor assets are not distributed with this package.
+The checksums on the main branch cover its listed source and documentation files. The original R0.3.1 public release, documentation and checksum manifest remain available at [v0.3.1](https://github.com/Baze1982/ai-engineering-standard-library/tree/v0.3.1). The 25 December 2026 main-branch revision changes documentation and the README checksum only, not the library implementation or original release.
 
-## Documentation
+| Topic | Reference |
+| --- | --- |
+| Evaluation and measured conditions | [REPORT.md](REPORT.md), [PATHS.md](PATHS.md), [tests.txt](tests.txt), [paths.json](paths.json), [reuse.json](reuse.json) |
+| Typed I/O, selection, streaming and reuse | [CODEC.md](CODEC.md), [SELECT.md](SELECT.md), [STREAM.md](STREAM.md), [REUSE.md](REUSE.md) |
+| Detailed original English usage and scope | [README at v0.3.1](https://github.com/Baze1982/ai-engineering-standard-library/blob/v0.3.1/README.md) |
+| Japanese original technical documentation | [README_JA.md](README_JA.md) |
+| Historical predecessor/design hashes | [BASELINES.txt](BASELINES.txt) (internal predecessor files are not distributed) |
 
-- [Architecture concept (English)](https://github.com/Baze1982/personal-ai-engineering-infrastructure/blob/main/docs/research/04-standard-library-architecture/Standard_Library_Architecture_Concept_EN.pdf)
-- [Development report (English)](https://github.com/Baze1982/personal-ai-engineering-infrastructure/blob/main/docs/research/04-standard-library-architecture/Standard_Library_Development_Report_Public_EN.pdf)
-- Original Japanese detailed documentation: [README_JA.md](README_JA.md), [REPORT.md](REPORT.md), [CODEC.md](CODEC.md), [SELECT.md](SELECT.md), [STREAM.md](STREAM.md), [REUSE.md](REUSE.md), [PATHS.md](PATHS.md).
-- [Third-party dependencies and licensing](THIRD_PARTY_NOTICES.md)
-- [Release notes](RELEASE_NOTES.md)
+Benchmark results depend on the hardware and execution environment.
 
-## Contributing
+## Operational boundaries
 
-Feedback, small reproducible bug reports and proposed changes are welcome. Include your Python/OS versions, the smallest synthetic input that reproduces the issue, and expected versus observed behavior. Do not post credentials, private data, or proprietary source in public issues.
+- Synchronous local exchange only; integrators provide network transport and external authentication.
+- DIRECT relies on trusted ownership transfer; disable it across untrusted boundaries. REF is limited to granted descriptors in the same process, not arbitrary URLs or remote files.
+- Authorization depends on the application callback and access scope. Verify authorization, version and scope before reuse.
+- File-stream cancellation is cooperative; resume is limited to the same live session. The caller owns exclusive destination management.
+- Payload/result limits are contract limits, not process-wide memory or sandbox limits.
+- Legacy low-level transfer functions assume trusted input; use Channel for negotiated routes.
+- Use matching sender and receiver versions. R0.3.1 tightens artifact identity and expected-hash checks; do not mix older artifact packets with the new receiver contract.
+- This experimental software requires application-specific security and reliability validation before use.
 
-## Development and license
+## Research and related projects
+
+- [StdLib concept, development and CRDU application reports — English / 日本語](https://github.com/Baze1982/personal-ai-engineering-infrastructure/tree/main/docs/research/04-standard-library-architecture)
+- [AI Operations Libraries (AOL)](https://github.com/Baze1982/personal-ai-engineering-infrastructure/tree/main/docs/research/05-ai-operations-libraries) — operational checks built on StdLib R0.3.1; separate design and implementation reports.
+- [Personal AI-Assisted Engineering Infrastructure](https://github.com/Baze1982/personal-ai-engineering-infrastructure) — integrated research and development context.
+- [Engineering profile](https://github.com/Baze1982).
+
+## Contributing and license
+
+Feedback, reproducible bug reports and proposed changes are welcome. Include Python/OS versions, a minimal synthetic input, and expected versus observed behavior. Do not post credentials, private data or proprietary source.
 
 Project owner: **Baze1982**. Human-defined requirements, architecture decisions, review and acceptance; AI-assisted design, implementation, testing and reporting.
 
-The project's own distributable material is made available under the MIT License, to the extent the licensor holds the applicable rights. External dependencies retain their original licenses. The package does not contain third-party dependency distributions and makes no claim of affiliation with their maintainers or OpenAI. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The project's own distributable material is available under the [MIT License](LICENSE), to the extent the licensor holds the applicable rights. Dependencies retain their original licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No affiliation with their maintainers or OpenAI is claimed.
